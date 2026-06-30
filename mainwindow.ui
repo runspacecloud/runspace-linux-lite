@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>480</width><height>560</height></rect>
+  </property>
+  <property name="minimumSize">
+   <size><width>480</width><height>560</height></size>
+  </property>
+  <property name="windowTitle">
+   <string>RunSpace Client</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="outerLayout">
+    <property name="leftMargin"><number>42</number></property>
+    <property name="topMargin"><number>42</number></property>
+    <property name="rightMargin"><number>42</number></property>
+    <property name="bottomMargin"><number>30</number></property>
+
+    <item>
+     <widget class="QLabel" name="brandLabel">
+      <property name="text"><string>RunSpace</string></property>
+      <property name="alignment"><set>Qt::AlignCenter</set></property>
+     </widget>
+    </item>
+
+    <item>
+     <widget class="QLabel" name="taglineLabel">
+      <property name="text"><string>Secure Messaging Platform</string></property>
+      <property name="alignment"><set>Qt::AlignCenter</set></property>
+     </widget>
+    </item>
+
+    <item>
+     <widget class="QStackedWidget" name="stackedWidget">
+      <widget class="QWidget" name="welcomePage">
+       <layout class="QVBoxLayout" name="welcomeLayout">
+        <item>
+         <widget class="QPushButton" name="passwordModeButton">
+          <property name="text"><string>Login with password</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="keyModeButton">
+          <property name="text"><string>Login with .key file</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="registerModeButton">
+          <property name="text"><string>Create account</string></property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+
+      <widget class="QWidget" name="passwordLoginPage">
+       <layout class="QVBoxLayout" name="passwordLoginLayout">
+        <item>
+         <widget class="QLabel" name="pageTitleLabel">
+          <property name="text"><string>Login</string></property>
+          <property name="alignment"><set>Qt::AlignCenter</set></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="loginUsernameEdit">
+          <property name="placeholderText"><string>Username</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="loginPasswordEdit">
+          <property name="placeholderText"><string>Password</string></property>
+          <property name="echoMode"><enum>QLineEdit::Password</enum></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="loginButton">
+          <property name="text"><string>Login</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="backButton1">
+          <property name="text"><string>Back</string></property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+
+      <widget class="QWidget" name="keyLoginPage">
+       <layout class="QVBoxLayout" name="keyLoginLayout">
+        <item>
+         <widget class="QLabel" name="keyTitleLabel">
+          <property name="text"><string>Key Login</string></property>
+          <property name="alignment"><set>Qt::AlignCenter</set></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="keyUsernameEdit">
+          <property name="placeholderText"><string>Username</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="chooseKeyButton">
+          <property name="text"><string>Choose .key file</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="keyFileLabel">
+          <property name="text"><string>No key file selected.</string></property>
+          <property name="alignment"><set>Qt::AlignCenter</set></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="loginKeyButton">
+          <property name="text"><string>Login with key</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="backButton2">
+          <property name="text"><string>Back</string></property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+
+
+      <widget class="QWidget" name="dashboardPage">
+       <layout class="QVBoxLayout" name="dashboardLayout">
+        <item>
+         <widget class="QLabel" name="dashboardTitleLabel">
+          <property name="text"><string>Welcome to RunSpace</string></property>
+          <property name="alignment"><set>Qt::AlignCenter</set></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="dashboardSubLabel">
+          <property name="text"><string>Desktop client connected.</string></property>
+          <property name="alignment"><set>Qt::AlignCenter</set></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="chatButton">
+          <property name="text"><string>Chat</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="profileButton">
+          <property name="text"><string>Profile</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="settingsButton">
+          <property name="text"><string>Settings</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="logoutButton">
+          <property name="text"><string>Logout</string></property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+
+      <widget class="QWidget" name="registerPage">
+       <layout class="QVBoxLayout" name="registerLayout">
+        <item>
+         <widget class="QLabel" name="registerTitleLabel">
+          <property name="text"><string>Create account</string></property>
+          <property name="alignment"><set>Qt::AlignCenter</set></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="registerUsernameEdit">
+          <property name="placeholderText"><string>Username</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="registerEmailEdit">
+          <property name="placeholderText"><string>Email</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="registerPasswordEdit">
+          <property name="placeholderText"><string>Password</string></property>
+          <property name="echoMode"><enum>QLineEdit::Password</enum></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="registerButton">
+          <property name="text"><string>Create account</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="backButton3">
+          <property name="text"><string>Back</string></property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </widget>
+    </item>
+
+    <item>
+     <layout class="QHBoxLayout" name="statusRow">
+      <item>
+       <widget class="QLabel" name="loadingLabel">
+        <property name="text"><string></string></property>
+        <property name="alignment"><set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="statusLabel">
+        <property name="text"><string>Ready.</string></property>
+        <property name="alignment"><set>Qt::AlignLeft|Qt::AlignVCenter</set></property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+
+    <item>
+     <widget class="QLabel" name="versionLabel">
+      <property name="text"><string>RunSpace QT Client • Version 0.1 Beta</string></property>
+      <property name="alignment"><set>Qt::AlignCenter</set></property>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar"/>
+  <widget class="QStatusBar" name="statusbar"/>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ChatWindow</class>
+ <widget class="QMainWindow" name="ChatWindow">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>1200</width><height>720</height></rect>
+  </property>
+  <property name="minimumSize">
+   <size><width>1000</width><height>620</height></size>
+  </property>
+  <property name="windowTitle">
+   <string>RunSpace</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QHBoxLayout" name="rootLayout">
+    <property name="spacing"><number>0</number></property>
+    <property name="leftMargin"><number>0</number></property>
+    <property name="topMargin"><number>0</number></property>
+    <property name="rightMargin"><number>0</number></property>
+    <property name="bottomMargin"><number>0</number></property>
+
+    <item>
+     <widget class="QWidget" name="conversationPanel">
+      <property name="minimumSize"><size><width>280</width><height>0</height></size></property>
+      <property name="maximumSize"><size><width>300</width><height>16777215</height></size></property>
+      <layout class="QVBoxLayout" name="conversationLayout">
+       <property name="spacing"><number>12</number></property>
+       <property name="leftMargin"><number>14</number></property>
+       <property name="topMargin"><number>14</number></property>
+       <property name="rightMargin"><number>14</number></property>
+       <property name="bottomMargin"><number>14</number></property>
+
+       <item>
+        <layout class="QHBoxLayout" name="messagesHeaderLayout">
+         <item><widget class="QLabel" name="messagesTitle"><property name="text"><string>Messages</string></property></widget></item>
+         <item><spacer name="headerSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+         <item><widget class="QPushButton" name="newMessageButton"><property name="text"><string>+</string></property></widget></item>
+        </layout>
+       </item>
+
+       <item>
+        <widget class="QLineEdit" name="searchEdit">
+         <property name="placeholderText"><string>Search conversations...</string></property>
+        </widget>
+       </item>
+
+       <item><widget class="QLabel" name="directMessagesLabel"><property name="text"><string>DIRECT MESSAGES        +</string></property></widget></item>
+       <item>
+        <widget class="QListWidget" name="conversationList"/>
+       </item>
+       <item><widget class="QLabel" name="emptyConversationsLabel"><property name="text"><string>No conversations yet</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+
+       <item>
+        <widget class="QWidget" name="accountBox">
+         <layout class="QHBoxLayout" name="accountLayout">
+          <property name="leftMargin"><number>8</number></property>
+          <property name="topMargin"><number>8</number></property>
+          <property name="rightMargin"><number>8</number></property>
+          <property name="bottomMargin"><number>8</number></property>
+          <item><widget class="QLabel" name="avatarLabel"><property name="text"><string>U</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+          <item>
+           <layout class="QVBoxLayout" name="userTextLayout">
+            <item><widget class="QLabel" name="usernameLabel"><property name="text"><string>user_2a48199b</string></property></widget></item>
+            <item><widget class="QLabel" name="accountSubLabel"><property name="text"><string>RunSpace account</string></property></widget></item>
+           </layout>
+          </item>
+          <item><widget class="QPushButton" name="settingsMiniButton"><property name="text"><string>⚙</string></property></widget></item>
+         </layout>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+
+    <item>
+     <widget class="QWidget" name="mainContent">
+      <layout class="QVBoxLayout" name="mainContentLayout">
+       <property name="leftMargin"><number>0</number></property>
+       <property name="topMargin"><number>0</number></property>
+       <property name="rightMargin"><number>0</number></property>
+       <property name="bottomMargin"><number>0</number></property>
+
+       <item><spacer name="topContentSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>30</height></size></property></spacer></item>
+       <item>
+        <widget class="QLabel" name="chatHeaderLabel">
+         <property name="text"><string>Your messages</string></property>
+         <property name="alignment"><set>Qt::AlignCenter</set></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTextEdit" name="messageView">
+         <property name="readOnly"><bool>true</bool></property>
+         <property name="html"><string>No conversation selected.</string></property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="messageBoxLayout">
+         <item>
+          <widget class="QLineEdit" name="messageEdit">
+           <property name="placeholderText"><string>Write a message...</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="sendButton">
+           <property name="text"><string>Send</string></property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item><spacer name="bottomContentSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>30</height></size></property></spacer></item>
+      </layout>
+     </widget>
+    </item>
+
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

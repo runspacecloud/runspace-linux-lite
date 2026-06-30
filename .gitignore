@@ -1,0 +1,48 @@
+# Build folders
+build/
+build-debug/
+build-release/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.o
+*.a
+*.so
+*.dll
+*.exe
+
+# Qt / editor
+*.user
+*.autosave
+.vscode/
+.idea/
+
+# Local auth / encryption / device files
+*.key
+*.pem
+*.spki.b64
+device-id.txt
+private.pem
+public.spki.b64
+
+# Logs
+*.log
+/tmp/
+
+# Backups from patching
+*.bak
+*.backup
+*.old
+
+# Patch backup files
+*.before-*
+*.backup
+*.old
+
+# Accidental command files
+cd
+sudo
+
+# Qt translation drafts
+*.ts
