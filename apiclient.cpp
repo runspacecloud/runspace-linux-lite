@@ -26,9 +26,9 @@ void ApiClient::loginWithKeyFile(const QString &username, const QString &keyCont
 {
     QJsonObject body;
     body["username"] = username;
-    body["key"] = keyContent;
+    body["accountKey"] = keyContent;
 
-    postJson("/auth/login-key", body);
+    postJson("/auth/login-with-key", body);
 }
 
 void ApiClient::registerUser(const QString &username, const QString &email, const QString &password)
@@ -70,7 +70,7 @@ void ApiClient::postJson(const QString &endpoint, const QJsonObject &body)
         QJsonObject obj = json.object();
 
         if (reply->error() == QNetworkReply::NoError && status >= 200 && status < 300) {
-            if (endpoint == "/auth/login" || endpoint == "/auth/login-key") {
+            if (endpoint == "/auth/login" || endpoint == "/auth/login-with-key") {
                 emit loginSuccess(obj);
             } else if (endpoint == "/auth/register") {
                 emit registerSuccess(obj);
@@ -81,7 +81,7 @@ void ApiClient::postJson(const QString &endpoint, const QJsonObject &body)
                 error = reply->errorString();
             }
 
-            if (endpoint == "/auth/login" || endpoint == "/auth/login-key") {
+            if (endpoint == "/auth/login" || endpoint == "/auth/login-with-key") {
                 emit loginFailed(error);
             } else if (endpoint == "/auth/register") {
                 emit registerFailed(error);

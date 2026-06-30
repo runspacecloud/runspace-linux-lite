@@ -20,6 +20,132 @@
 #include <QNetworkReply>
 #include <QJsonDocument>
 #include <QUrl>
+#include <openssl/err.h>
+#include <openssl/evp.h>
+#include <QRegularExpression>
+#include <QInputDialog>
+
+
+static bool rsLooksLikeUuidV4(const QString &value)
+{
+    static const QRegularExpression re(
+        "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        QRegularExpression::CaseInsensitiveOption
+    );
+
+    return re.match(value.trimmed()).hasMatch();
+}
+
+static bool rsDecryptRunSpaceKeyFile(const QByteArray &fileData, const QString &passphrase, QString *outKey, QString *outError)
+{
+    if (outKey) outKey->clear();
+    if (outError) outError->clear();
+
+    QString asText = QString::fromUtf8(fileData).trimmed();
+    if (rsLooksLikeUuidV4(asText)) {
+        if (outKey) *outKey = asText;
+        return true;
+    }
+
+    if (fileData.size() < 4 + 16 + 12 + 17) {
+        if (outError) *outError = "Invalid or corrupted .key file.";
+        return false;
+    }
+
+    const unsigned char magic[4] = {0x52, 0x53, 0x4b, 0x31}; // RSK1
+    if (static_cast<unsigned char>(fileData[0]) != magic[0] ||
+        static_cast<unsigned char>(fileData[1]) != magic[1] ||
+        static_cast<unsigned char>(fileData[2]) != magic[2] ||
+        static_cast<unsigned char>(fileData[3]) != magic[3]) {
+        if (outError) *outError = "Not a valid RunSpace .key file.";
+        return false;
+    }
+
+    QByteArray salt = fileData.mid(4, 16);
+    QByteArray iv = fileData.mid(20, 12);
+    QByteArray cipherAndTag = fileData.mid(32);
+
+    if (cipherAndTag.size() <= 16) {
+        if (outError) *outError = "Invalid encrypted key payload.";
+        return false;
+    }
+
+    QByteArray cipher = cipherAndTag.left(cipherAndTag.size() - 16);
+    QByteArray tag = cipherAndTag.right(16);
+
+    QByteArray pass = passphrase.toUtf8();
+    QByteArray key(32, Qt::Uninitialized);
+
+    if (PKCS5_PBKDF2_HMAC(
+            pass.constData(),
+            pass.size(),
+            reinterpret_cast<const unsigned char *>(salt.constData()),
+            salt.size(),
+            100000,
+            EVP_sha256(),
+            key.size(),
+            reinterpret_cast<unsigned char *>(key.data())) != 1) {
+        if (outError) *outError = "Could not derive encryption key.";
+        return false;
+    }
+
+    EVP_CIPHER_CTX *ctx = EVP_CIPHER_CTX_new();
+    if (!ctx) {
+        if (outError) *outError = "Could not create decrypt context.";
+        return false;
+    }
+
+    QByteArray plain(cipher.size() + 16, Qt::Uninitialized);
+    int outLen1 = 0;
+    int outLen2 = 0;
+    bool ok = true;
+
+    ok = ok && EVP_DecryptInit_ex(ctx, EVP_aes_256_gcm(), nullptr, nullptr, nullptr) == 1;
+    ok = ok && EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_GCM_SET_IVLEN, iv.size(), nullptr) == 1;
+    ok = ok && EVP_DecryptInit_ex(
+        ctx,
+        nullptr,
+        nullptr,
+        reinterpret_cast<const unsigned char *>(key.constData()),
+        reinterpret_cast<const unsigned char *>(iv.constData())) == 1;
+
+    ok = ok && EVP_DecryptUpdate(
+        ctx,
+        reinterpret_cast<unsigned char *>(plain.data()),
+        &outLen1,
+        reinterpret_cast<const unsigned char *>(cipher.constData()),
+        cipher.size()) == 1;
+
+    ok = ok && EVP_CIPHER_CTX_ctrl(
+        ctx,
+        EVP_CTRL_GCM_SET_TAG,
+        tag.size(),
+        const_cast<char *>(tag.constData())) == 1;
+
+    ok = ok && EVP_DecryptFinal_ex(
+        ctx,
+        reinterpret_cast<unsigned char *>(plain.data()) + outLen1,
+        &outLen2) == 1;
+
+    EVP_CIPHER_CTX_free(ctx);
+
+    if (!ok) {
+        if (outError) *outError = "Wrong passphrase or corrupted .key file.";
+        return false;
+    }
+
+    plain.resize(outLen1 + outLen2);
+    QString accountKey = QString::fromUtf8(plain).trimmed();
+
+    if (!rsLooksLikeUuidV4(accountKey)) {
+        if (outError) *outError = "Decrypted key is not a valid account key.";
+        return false;
+    }
+
+    if (outKey) *outKey = accountKey;
+    return true;
+}
+
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -385,26 +511,49 @@ void MainWindow::handleChooseKeyFile()
         return;
     }
 
-    QFile file(filePath);
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        ui->statusLabel->setText("Could not open key file.");
-        return;
-    }
-
-    QTextStream in(&file);
-    selectedKeyContent = in.readAll().trimmed();
+    selectedKeyContent.clear();
     selectedKeyFilePath = filePath;
 
     ui->keyFileLabel->setText("Selected: " + QFileInfo(filePath).fileName());
-    ui->statusLabel->setText("Key file loaded.");
+    ui->statusLabel->setText("Key file selected.");
 }
 
 void MainWindow::handleLoginWithKey()
 {
-    if (selectedKeyContent.isEmpty()) {
+    if (selectedKeyFilePath.isEmpty()) {
         ui->statusLabel->setText("Choose a .key file first.");
         return;
     }
+
+    bool okPressed = false;
+    QString passphrase = QInputDialog::getText(
+        this,
+        "RunSpace key",
+        "Enter the passphrase for this .key file:",
+        QLineEdit::Password,
+        "",
+        &okPressed
+    );
+
+    if (!okPressed || passphrase.isEmpty()) {
+        return;
+    }
+
+    QFile file(selectedKeyFilePath);
+    if (!file.open(QIODevice::ReadOnly)) {
+        ui->statusLabel->setText("Could not open key file.");
+        return;
+    }
+
+    QString accountKey;
+    QString decryptError;
+
+    if (!rsDecryptRunSpaceKeyFile(file.readAll(), passphrase, &accountKey, &decryptError)) {
+        ui->statusLabel->setText("Login failed: " + decryptError);
+        return;
+    }
+
+    selectedKeyContent = accountKey;
 
     setLoading(ui->loginKeyButton, "Logging in...");
     ui->statusLabel->setText("Logging in with key...");
@@ -470,9 +619,15 @@ void MainWindow::onLoginSuccess(QJsonObject data)
         rememberMe = remember->isChecked();
     }
 
+    QString loginUsername = ui->loginUsernameEdit->text().trimmed();
+
+    if (ui->stackedWidget->currentWidget() == ui->keyLoginPage) {
+        loginUsername = ui->keyUsernameEdit->text().trimmed();
+    }
+
     QSettings authSettings("RunSpace", "RunSpaceQT");
     authSettings.setValue("auth/rememberMe", rememberMe);
-    authSettings.setValue("auth/username", ui->loginUsernameEdit->text().trimmed());
+    authSettings.setValue("auth/username", loginUsername);
 
     if (rememberMe) {
         const QList<QNetworkCookie> cookies =

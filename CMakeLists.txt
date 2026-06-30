@@ -23,6 +23,8 @@ set(PROJECT_SOURCES
         apiclient.cpp
         apiclient.h
         chatwindow.cpp
+    chatwindow_e2ee.cpp
+    chatwindow_messages.cpp
         chatwindow.h
         chatwindow.ui
         newconversationdialog.cpp
