@@ -22,7 +22,3 @@ Beta. This client is still under active development.
 
 The full RunSpace desktop client will include more features later.
 This repository contains only the lightweight Linux frontend client.
-
-## Security note
-
-Do not commit private keys, saved sessions, build folders, logs, or local config files.
