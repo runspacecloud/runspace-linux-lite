@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=RunSpace Linux Lite
+Comment=Lightweight desktop client for RunSpace.cloud
+Exec=runspace-linux-lite
+Icon=applications-internet
+Terminal=false
+Categories=Network;InstantMessaging;
+StartupNotify=true

@@ -66,6 +66,8 @@ target_include_directories(runspace-qt-debian PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
+set_target_properties(runspace-qt-debian PROPERTIES OUTPUT_NAME runspace-linux-lite)
+
 target_link_libraries(runspace-qt-debian PRIVATE
     Qt${QT_VERSION_MAJOR}::Widgets
     Qt${QT_VERSION_MAJOR}::Network
@@ -86,6 +88,10 @@ set_target_properties(runspace-qt-debian PROPERTIES
 
 include(GNUInstallDirs)
 
+install(FILES packaging/runspace-linux-lite.desktop
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
+)
+
 install(TARGETS runspace-qt-debian
     BUNDLE DESTINATION .
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
@@ -95,3 +101,18 @@ install(TARGETS runspace-qt-debian
 if(QT_VERSION_MAJOR EQUAL 6)
     qt_finalize_executable(runspace-qt-debian)
 endif()
+
+
+set(CPACK_GENERATOR "DEB")
+set(CPACK_PACKAGE_NAME "runspace-linux-lite")
+set(CPACK_PACKAGE_VENDOR "RunSpace")
+set(CPACK_PACKAGE_CONTACT "support@runspace.cloud")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Lightweight Linux desktop client for RunSpace.cloud")
+set(CPACK_PACKAGE_VERSION "0.1.1")
+set(CPACK_DEBIAN_PACKAGE_MAINTAINER "RunSpace")
+set(CPACK_DEBIAN_PACKAGE_SECTION "net")
+set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
+set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+
+include(CPack)
