@@ -352,6 +352,14 @@ ChatWindow::ChatWindow(QNetworkAccessManager *sharedManager, QWidget *parent)
     , networkManager(sharedManager ? sharedManager : new QNetworkAccessManager(this))
 {
     ui->setupUi(this);
+
+    // Keep the chat composer text vertically centered.
+    ui->messageEdit->setAlignment(Qt::AlignVCenter | Qt::AlignLeft);
+    ui->messageEdit->setFixedHeight(36);
+    ui->messageEdit->setMinimumHeight(36);
+    ui->messageEdit->setMaximumHeight(36);
+    ui->messageEdit->setTextMargins(0, 0, 0, 0);
+
     rsApplyAppearanceSettings(this);
 
     // Sidebar list should fill all available space until the account box.
@@ -423,12 +431,26 @@ ChatWindow::ChatWindow(QNetworkAccessManager *sharedManager, QWidget *parent)
     );
 
     ui->messageEdit->setStyleSheet(
-        "background: #111a2c;"
-        "color: #ffffff;"
-        "border: 1px solid #22314c;"
-        "border-radius: 10px;"
-        "padding: 10px;"
-        "font-size: 14px;"
+        "QLineEdit#messageEdit {"
+        "background:#0f172a;"
+        "color:#e5e7eb;"
+        "border:1px solid #263654;"
+        "border-radius:12px;"
+        "padding-left:14px;"
+        "padding-right:14px;"
+        "padding-top:0px;"
+        "padding-bottom:0px;"
+        "min-height:36px;max-height:36px;"
+        "font-size:14px;"
+        "selection-background-color:#2563eb;"
+        "}"
+        "QLineEdit#messageEdit:focus {"
+        "border:1px solid #3b82f6;"
+        "background:#111c31;"
+        "}"
+        "QLineEdit#messageEdit::placeholder {"
+        "color:#94a3b8;"
+        "}"
     );
 
     connect(ui->newMessageButton, &QPushButton::clicked,

@@ -15,7 +15,7 @@ public:
     explicit ApiClient(QObject *parent = nullptr);
 
     void login(const QString &username, const QString &password, bool rememberMe = false);
-    void loginWithKeyFile(const QString &username, const QString &keyContent);
+    void loginWithKeyFile(const QString &username, const QString &keyContent, const QString &totpCode = QString());
     void registerUser(const QString &username, const QString &email, const QString &password);
     void getProfile();
     void getMe();

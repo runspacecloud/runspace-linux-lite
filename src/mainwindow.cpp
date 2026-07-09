@@ -29,7 +29,7 @@
 static bool rsLooksLikeUuidV4(const QString &value)
 {
     static const QRegularExpression re(
-        "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        "^[0-9a-f]{8}-[0-9a-f]{4}-[46][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
         QRegularExpression::CaseInsensitiveOption
     );
 
@@ -154,16 +154,30 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    auto *rememberMeCheckBox = new QCheckBox("Stay signed in for 30 days", ui->passwordLoginPage);
+    auto *rememberMeCheckBox = new QCheckBox("Stay signed in for 30 days", ui->keyLoginPage);
     rememberMeCheckBox->setObjectName("rememberMeCheckBox");
     rememberMeCheckBox->setCursor(Qt::PointingHandCursor);
     rememberMeCheckBox->setFocusPolicy(Qt::NoFocus);
 
-    int loginButtonIndex = ui->passwordLoginLayout->indexOf(ui->loginButton);
+    int loginButtonIndex = ui->keyLoginLayout->indexOf(ui->loginKeyButton);
     if (loginButtonIndex >= 0) {
-        ui->passwordLoginLayout->insertWidget(loginButtonIndex, rememberMeCheckBox);
+        ui->keyLoginLayout->insertWidget(loginButtonIndex, rememberMeCheckBox);
     }
 
+    ui->passwordModeButton->hide();
+    ui->registerModeButton->hide();
+    ui->keyModeButton->hide();
+    ui->backButton1->hide();
+    ui->backButton2->hide();
+    ui->backButton3->hide();
+    ui->chooseKeyButton->hide();
+
+    ui->keyTitleLabel->setText("Unlock RunSpace");
+    ui->keyUsernameEdit->setPlaceholderText("UUID account key");
+    ui->keyUsernameEdit->setEchoMode(QLineEdit::Password);
+    ui->keyUsernameEdit->setClearButtonEnabled(true);
+    ui->loginKeyButton->setText("Unlock");
+    ui->keyFileLabel->setText("Enter your RunSpace UUID key. Password login and .key import are disabled.");
 
     setStyleSheet(R"(
         QMainWindow {
@@ -447,20 +461,18 @@ MainWindow::~MainWindow()
 
 void MainWindow::showWelcomePage()
 {
-    ui->stackedWidget->setCurrentWidget(ui->welcomePage);
-    ui->statusLabel->setText("Ready.");
+    showKeyLoginPage();
 }
 
 void MainWindow::showPasswordLoginPage()
 {
-    ui->stackedWidget->setCurrentWidget(ui->passwordLoginPage);
-    ui->statusLabel->setText("Password login selected.");
+    showKeyLoginPage();
 }
 
 void MainWindow::showKeyLoginPage()
 {
     ui->stackedWidget->setCurrentWidget(ui->keyLoginPage);
-    ui->statusLabel->setText("Key login selected.");
+    ui->statusLabel->setText("Paste account key or import a .key file.");
 }
 
 void MainWindow::showRegisterPage()
@@ -500,68 +512,29 @@ void MainWindow::handleRegister()
 
 void MainWindow::handleChooseKeyFile()
 {
-    QString filePath = QFileDialog::getOpenFileName(
-        this,
-        "Choose RunSpace key file",
-        QDir::homePath(),
-        "RunSpace Key Files (*.key);;All Files (*)"
-    );
-
-    if (filePath.isEmpty()) {
-        return;
-    }
-
-    selectedKeyContent.clear();
-    selectedKeyFilePath = filePath;
-
-    ui->keyFileLabel->setText("Selected: " + QFileInfo(filePath).fileName());
-    ui->statusLabel->setText("Key file selected.");
+    ui->statusLabel->setText("Only UUID account key login is supported.");
 }
 
 void MainWindow::handleLoginWithKey()
 {
-    if (selectedKeyFilePath.isEmpty()) {
-        ui->statusLabel->setText("Choose a .key file first.");
+    QString accountKey = ui->keyUsernameEdit->text().trimmed();
+
+    if (accountKey.isEmpty()) {
+        ui->statusLabel->setText("Enter your UUID account key.");
         return;
     }
 
-    bool okPressed = false;
-    QString passphrase = QInputDialog::getText(
-        this,
-        "RunSpace key",
-        "Enter the passphrase for this .key file:",
-        QLineEdit::Password,
-        "",
-        &okPressed
-    );
-
-    if (!okPressed || passphrase.isEmpty()) {
-        return;
-    }
-
-    QFile file(selectedKeyFilePath);
-    if (!file.open(QIODevice::ReadOnly)) {
-        ui->statusLabel->setText("Could not open key file.");
-        return;
-    }
-
-    QString accountKey;
-    QString decryptError;
-
-    if (!rsDecryptRunSpaceKeyFile(file.readAll(), passphrase, &accountKey, &decryptError)) {
-        ui->statusLabel->setText("Login failed: " + decryptError);
+    if (!rsLooksLikeUuidV4(accountKey)) {
+        ui->statusLabel->setText("Invalid UUID account key format.");
         return;
     }
 
     selectedKeyContent = accountKey;
 
-    setLoading(ui->loginKeyButton, "Logging in...");
-    ui->statusLabel->setText("Logging in with key...");
+    setLoading(ui->loginKeyButton, "Unlocking...");
+    ui->statusLabel->setText("Unlocking RunSpace...");
 
-    apiClient->loginWithKeyFile(
-        ui->keyUsernameEdit->text(),
-        selectedKeyContent
-    );
+    apiClient->loginWithKeyFile(QString(), selectedKeyContent);
 }
 
 void MainWindow::setLoading(QPushButton *button, const QString &text)
@@ -614,20 +587,55 @@ void MainWindow::onLoginSuccess(QJsonObject data)
 {
     clearLoading();
 
+    const QString status = data.value("status").toString();
+
+    if (status == "otp_required") {
+        bool okPressed = false;
+        QString code = QInputDialog::getText(
+            this,
+            "RunSpace 2FA",
+            "Enter your 2FA code:",
+            QLineEdit::Normal,
+            "",
+            &okPressed
+        );
+
+        if (!okPressed || code.trimmed().isEmpty()) {
+            ui->statusLabel->setText("2FA required.");
+            return;
+        }
+
+        setLoading(ui->loginKeyButton, "Verifying...");
+        ui->statusLabel->setText("Verifying 2FA...");
+
+        apiClient->loginWithKeyFile(QString(), selectedKeyContent, code.trimmed());
+        return;
+    }
+
+    if (!status.isEmpty() && status != "ok") {
+        ui->statusLabel->setText("Login failed: " + data.value("message").toString("Unexpected login response."));
+        return;
+    }
+
     bool rememberMe = false;
     if (auto *remember = findChild<QCheckBox*>("rememberMeCheckBox")) {
         rememberMe = remember->isChecked();
     }
 
-    QString loginUsername = ui->loginUsernameEdit->text().trimmed();
+    QString loginUsername = data.value("username").toString().trimmed();
 
-    if (ui->stackedWidget->currentWidget() == ui->keyLoginPage) {
-        loginUsername = ui->keyUsernameEdit->text().trimmed();
+    if (loginUsername.isEmpty() && data.value("user").isObject()) {
+        loginUsername = data.value("user").toObject().value("username").toString().trimmed();
     }
 
     QSettings authSettings("RunSpace", "RunSpaceQT");
     authSettings.setValue("auth/rememberMe", rememberMe);
-    authSettings.setValue("auth/username", loginUsername);
+
+    if (!loginUsername.isEmpty()) {
+        authSettings.setValue("auth/username", loginUsername);
+    } else {
+        authSettings.remove("auth/username");
+    }
 
     if (rememberMe) {
         const QList<QNetworkCookie> cookies =

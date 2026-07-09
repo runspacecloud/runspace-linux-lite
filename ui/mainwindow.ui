@@ -38,12 +38,12 @@
        <layout class="QVBoxLayout" name="welcomeLayout">
         <item>
          <widget class="QPushButton" name="passwordModeButton">
-          <property name="text"><string>Login with password</string></property>
+          <property name="text"><string>Unlock RunSpace</string></property>
          </widget>
         </item>
         <item>
          <widget class="QPushButton" name="keyModeButton">
-          <property name="text"><string>Login with .key file</string></property>
+          <property name="text"><string>Unlock RunSpace</string></property>
          </widget>
         </item>
         <item>
@@ -64,7 +64,7 @@
         </item>
         <item>
          <widget class="QLineEdit" name="loginUsernameEdit">
-          <property name="placeholderText"><string>Username</string></property>
+          <property name="placeholderText"><string>UUID account key</string></property>
          </widget>
         </item>
         <item>
@@ -90,18 +90,18 @@
        <layout class="QVBoxLayout" name="keyLoginLayout">
         <item>
          <widget class="QLabel" name="keyTitleLabel">
-          <property name="text"><string>Key Login</string></property>
+          <property name="text"><string>Unlock RunSpace</string></property>
           <property name="alignment"><set>Qt::AlignCenter</set></property>
          </widget>
         </item>
         <item>
          <widget class="QLineEdit" name="keyUsernameEdit">
-          <property name="placeholderText"><string>Username</string></property>
+          <property name="placeholderText"><string>UUID account key</string></property>
          </widget>
         </item>
         <item>
          <widget class="QPushButton" name="chooseKeyButton">
-          <property name="text"><string>Choose .key file</string></property>
+          <property name="text"><string>UUID key only</string></property>
          </widget>
         </item>
         <item>
@@ -112,7 +112,7 @@
         </item>
         <item>
          <widget class="QPushButton" name="loginKeyButton">
-          <property name="text"><string>Login with key</string></property>
+          <property name="text"><string>Unlock</string></property>
          </widget>
         </item>
         <item>
@@ -171,7 +171,7 @@
         </item>
         <item>
          <widget class="QLineEdit" name="registerUsernameEdit">
-          <property name="placeholderText"><string>Username</string></property>
+          <property name="placeholderText"><string>UUID account key</string></property>
          </widget>
         </item>
         <item>
